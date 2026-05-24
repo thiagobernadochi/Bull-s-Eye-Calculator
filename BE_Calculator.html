@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Bull's Eye Calculator</title>
+<style>
+  :root {
+    --bg:       #0a0e17;
+    --surface:  #111827;
+    --surface2: #1a2336;
+    --border:   #1e3a5f;
+    --accent:   #00b4d8;
+    --accent2:  #0077b6;
+    --green:    #00e896;
+    --text:     #ccd6f6;
+    --muted:    #4a6080;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, 'Helvetica Neue', Arial, sans-serif;
+    font-size: 15px;
+    padding-bottom: 40px;
+  }
+  header {
+    background: linear-gradient(135deg, #0d1b2a, #1a2744);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 18px 12px;
+  }
+  .htag { font-size: 10px; color: var(--accent); letter-spacing: 3px; text-transform: uppercase; margin-bottom: 3px; }
+  header h1 { font-size: 20px; font-weight: 700; letter-spacing: 1.5px; color: #fff; text-transform: uppercase; }
+  header h1 span { color: var(--accent); }
+  .wrap { padding: 16px 14px 0; max-width: 580px; margin: 0 auto; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 14px; overflow: hidden; }
+  .card-head { background: var(--surface2); border-bottom: 1px solid var(--border); padding: 9px 14px; display: flex; align-items: center; gap: 8px; }
+  .badge { font-size: 9px; color: var(--accent); background: rgba(0,180,216,0.12); border: 1px solid rgba(0,180,216,0.3); border-radius: 3px; padding: 2px 6px; letter-spacing: 1px; }
+  .card-title { font-size: 12px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; }
+  .card-body { padding: 14px; }
+  .sep { display: flex; align-items: center; gap: 8px; margin: 4px 0 10px; }
+  .sep-line { flex:1; height:1px; background: var(--border); }
+  .sep-txt { font-size: 9px; color: var(--muted); letter-spacing: 2px; }
+  .g4 { display: grid; grid-template-columns: 1fr 1fr 1fr 72px; gap: 7px; margin-bottom: 6px; }
+  .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .field { display: flex; flex-direction: column; gap: 3px; }
+  .field label { font-size: 9px; color: var(--accent); letter-spacing: 1.5px; text-transform: uppercase; }
+  .field input, .field select {
+    background: rgba(0,180,216,0.06);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    color: #fff;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 20px;
+    padding: 9px 6px;
+    width: 100%;
+    text-align: center;
+    outline: none;
+    -webkit-appearance: none;
+    appearance: none;
+    transition: border-color .15s, background .15s;
+  }
+  .field input:focus, .field select:focus { border-color: var(--accent); background: rgba(0,180,216,0.12); }
+  .field select option { background: #1a2336; }
+  .field-hint { font-size: 10px; color: var(--muted); text-align: center; }
+  .dec-row { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 10px; }
+  .dec-box { background: var(--surface2); border: 1px solid var(--border); border-radius: 5px; padding: 7px 10px; }
+  .dec-lbl { font-size: 9px; color: var(--muted); letter-spacing: 1px; display: block; margin-bottom: 2px; }
+  .dec-val { font-family: 'Courier New', Courier, monospace; font-size: 12px; color: var(--muted); }
+  .res-card { background: rgba(0,232,150,0.04); border: 1px solid rgba(0,232,150,0.2); border-radius: 8px; margin-bottom: 14px; overflow: hidden; }
+  .res-head { background: rgba(0,232,150,0.07); border-bottom: 1px solid rgba(0,232,150,0.15); padding: 9px 14px; display: flex; align-items: center; gap: 8px; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); animation: blink 1.6s infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.25} }
+  .res-title { font-size: 12px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--green); }
+  .res-body { padding: 14px; }
+  .out-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .out-item { display: flex; flex-direction: column; gap: 3px; }
+  .out-lbl { font-size: 9px; color: var(--green); letter-spacing: 2px; opacity: .7; }
+  .out-val { font-family: 'Courier New', Courier, monospace; font-size: 20px; color: var(--green); min-height: 28px; letter-spacing: 1px; }
+  .full-box { background: rgba(0,232,150,0.06); border: 1px solid rgba(0,232,150,0.22); border-radius: 6px; padding: 12px 14px; }
+  .full-lbl { font-size: 9px; color: var(--green); letter-spacing: 3px; opacity: .6; margin-bottom: 5px; }
+  .full-val { font-family: 'Courier New', Courier, monospace; font-size: 18px; color: #fff; letter-spacing: 1px; line-height: 1.6; min-height: 26px; }
+  .btn { display: block; width: 100%; margin-top: 10px; padding: 12px; background: rgba(0,180,216,0.1); border: 1px solid var(--accent2); border-radius: 6px; color: var(--accent); font-family: -apple-system, 'Helvetica Neue', Arial, sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background .15s; }
+  .btn:active { background: rgba(0,180,216,0.22); }
+  .btn.ok { border-color: var(--green); color: var(--green); background: rgba(0,232,150,0.1); }
+  .rad-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 6px; }
+  .rad-item { background: var(--surface2); border: 1px solid var(--border); border-radius: 5px; padding: 8px 4px; text-align: center; }
+  .rad-deg { font-family: 'Courier New', Courier, monospace; font-size: 13px; color: var(--accent); display: block; }
+  .rad-dir { font-size: 10px; color: var(--muted); display: block; margin-top: 2px; }
+  .warn { background: rgba(255,214,10,.05); border: 1px solid rgba(255,214,10,.2); border-radius: 6px; padding: 10px 13px; font-size: 11px; color: rgba(255,214,10,.8); line-height: 1.5; margin-bottom: 14px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="htag">FAB · NAV TAT</div>
+  <h1>Bull's Eye <span>Calculator</span></h1>
+</header>
+
+<div class="wrap">
+
+  <div class="card">
+    <div class="card-head"><span class="badge">01</span><span class="card-title">Bull's Eye de Referência</span></div>
+    <div class="card-body">
+      <div class="sep"><div class="sep-line"></div><span class="sep-txt">LATITUDE</span><div class="sep-line"></div></div>
+      <div class="g4">
+        <div class="field"><label>Graus</label><input type="number" id="lat_g" value="15" min="0" max="90"><span class="field-hint">°</span></div>
+        <div class="field"><label>Minutos</label><input type="number" id="lat_m" value="31" min="0" max="59"><span class="field-hint">'</span></div>
+        <div class="field"><label>Segundos</label><input type="number" id="lat_s" value="13" min="0" max="59"><span class="field-hint">"</span></div>
+        <div class="field"><label>Hemis.</label><select id="lat_h"><option value="S" selected>S</option><option value="N">N</option></select></div>
+      </div>
+      <div class="sep"><div class="sep-line"></div><span class="sep-txt">LONGITUDE</span><div class="sep-line"></div></div>
+      <div class="g4">
+        <div class="field"><label>Graus</label><input type="number" id="lon_g" value="49" min="0" max="180"><span class="field-hint">°</span></div>
+        <div class="field"><label>Minutos</label><input type="number" id="lon_m" value="59" min="0" max="59"><span class="field-hint">'</span></div>
+        <div class="field"><label>Segundos</label><input type="number" id="lon_s" value="14" min="0" max="59"><span class="field-hint">"</span></div>
+        <div class="field"><label>Hemis.</label><select id="lon_h"><option value="W" selected>W</option><option value="E">E</option></select></div>
+      </div>
+      <div class="dec-row">
+        <div class="dec-box"><span class="dec-lbl">LAT DECIMAL</span><span class="dec-val" id="lat_dec"></span></div>
+        <div class="dec-box"><span class="dec-lbl">LON DECIMAL</span><span class="dec-val" id="lon_dec"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><span class="badge">02</span><span class="card-title">BE Recebido</span></div>
+    <div class="card-body">
+      <div class="g2">
+        <div class="field"><label>Radial Magnético (°)</label><input type="number" id="radial" value="103" min="0" max="360"><span class="field-hint">000 = Norte · 090 = Leste</span></div>
+        <div class="field"><label>Distância (NM)</label><input type="number" id="dist" value="31" min="0"><span class="field-hint">Milhas náuticas</span></div>
+      </div>
+      <div class="sep" style="margin-top:10px"><div class="sep-line"></div><span class="sep-txt">DECLINAÇÃO MAGNÉTICA</span><div class="sep-line"></div></div>
+      <div class="g2">
+        <div class="field">
+          <label>Declinação (°)</label>
+          <input type="number" id="decl_val" value="0" step="0.1" min="-180" max="180">
+          <span class="field-hint">Valor em graus decimais</span>
+        </div>
+        <div class="field">
+          <label>Sentido</label>
+          <select id="decl_dir">
+            <option value="E">E — Leste (+)</option>
+            <option value="W" selected>W — Oeste (−)</option>
+          </select>
+          <span class="field-hint">Leste soma · Oeste subtrai</span>
+        </div>
+      </div>
+      <div class="dec-row" style="margin-top:8px">
+        <div class="dec-box"><span class="dec-lbl">RADIAL MAGNÉTICO</span><span class="dec-val" id="disp_mag">—</span></div>
+        <div class="dec-box"><span class="dec-lbl">RADIAL VERDADEIRO</span><span class="dec-val" id="disp_true">—</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="res-card">
+    <div class="res-head"><span class="dot"></span><span class="res-title">Coordenada do Ponto</span></div>
+    <div class="res-body">
+      <div class="out-grid">
+        <div class="out-item"><span class="out-lbl">LATITUDE GMD</span><span class="out-val" id="out_lat"></span></div>
+        <div class="out-item"><span class="out-lbl">LONGITUDE GMD</span><span class="out-val" id="out_lon"></span></div>
+      </div>
+      <div class="full-box">
+        <div class="full-lbl">COORDENADA COMPLETA</div>
+        <div class="full-val" id="out_full"></div>
+      </div>
+      <button class="btn" id="btn_copy" onclick="copiar()">&#x2398; &nbsp;Copiar Coordenada</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><span class="badge">REF</span><span class="card-title">Radiais — Referência Rápida</span></div>
+    <div class="card-body">
+      <div class="rad-grid">
+        <div class="rad-item"><span class="rad-deg">000°</span><span class="rad-dir">Norte</span></div>
+        <div class="rad-item"><span class="rad-deg">045°</span><span class="rad-dir">Nordeste</span></div>
+        <div class="rad-item"><span class="rad-deg">090°</span><span class="rad-dir">Leste</span></div>
+        <div class="rad-item"><span class="rad-deg">135°</span><span class="rad-dir">Sudeste</span></div>
+        <div class="rad-item"><span class="rad-deg">180°</span><span class="rad-dir">Sul</span></div>
+        <div class="rad-item"><span class="rad-deg">225°</span><span class="rad-dir">Sudoeste</span></div>
+        <div class="rad-item"><span class="rad-deg">270°</span><span class="rad-dir">Oeste</span></div>
+        <div class="rad-item"><span class="rad-deg">315°</span><span class="rad-dir">Noroeste</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="warn">&#9888; Uso exclusivo em missão. Verifique sempre o BE de referência antes de operar.</div>
+
+</div>
+
+<script>
+(function(){
+  var R = 3440.065;
+
+  function gms(g,m,s,h){
+    var d = parseFloat(g||0) + parseFloat(m||0)/60 + parseFloat(s||0)/3600;
+    return (h==='S'||h==='W') ? -d : d;
+  }
+
+  function gmd(dec, isLat){
+    var h = isLat ? (dec>=0?'N':'S') : (dec>=0?'E':'W');
+    var a = Math.abs(dec);
+    var g = Math.trunc(a);
+    var min = (a-g)*60;
+    var ms = min.toFixed(2);
+    if (parseFloat(ms)<10) ms='0'+ms;
+    return h+' '+g+'\u00b0 '+ms+"'";
+  }
+
+  function calc(){
+    var latBE = gms(
+      document.getElementById('lat_g').value,
+      document.getElementById('lat_m').value,
+      document.getElementById('lat_s').value,
+      document.getElementById('lat_h').value
+    );
+    var lonBE = gms(
+      document.getElementById('lon_g').value,
+      document.getElementById('lon_m').value,
+      document.getElementById('lon_s').value,
+      document.getElementById('lon_h').value
+    );
+
+    document.getElementById('lat_dec').textContent = latBE.toFixed(6)+'\u00b0';
+    document.getElementById('lon_dec').textContent = lonBE.toFixed(6)+'\u00b0';
+
+    var radialMag = parseFloat(document.getElementById('radial').value);
+    var dist      = parseFloat(document.getElementById('dist').value);
+    var declVal   = parseFloat(document.getElementById('decl_val').value) || 0;
+    var declDir   = document.getElementById('decl_dir').value;
+
+    var decl = declDir === 'E' ? Math.abs(declVal) : -Math.abs(declVal);
+    var radialTrue = ((radialMag + decl) % 360 + 360) % 360;
+
+    document.getElementById('disp_mag').textContent  = isNaN(radialMag)  ? '\u2014' : radialMag.toFixed(1)+'\u00b0 M';
+    document.getElementById('disp_true').textContent = isNaN(radialTrue) ? '\u2014' : radialTrue.toFixed(1)+'\u00b0 V';
+
+    if(isNaN(radialMag)||isNaN(dist)||dist<=0){
+      document.getElementById('out_lat').textContent='\u2014';
+      document.getElementById('out_lon').textContent='\u2014';
+      document.getElementById('out_full').textContent='\u2014';
+      return;
+    }
+
+    var lat1 = latBE*Math.PI/180;
+    var lon1 = lonBE*Math.PI/180;
+    var ang  = radialTrue*Math.PI/180;
+    var d    = dist/R;
+
+    var lat2 = Math.asin(Math.sin(lat1)*Math.cos(d)+Math.cos(lat1)*Math.sin(d)*Math.cos(ang));
+    var lon2 = lon1+Math.atan2(Math.sin(ang)*Math.sin(d)*Math.cos(lat1),Math.cos(lat1)*Math.cos(d)-Math.sin(lat1)*Math.sin(lat2));
+
+    var lat2d = lat2*180/Math.PI;
+    var lon2d = lon2*180/Math.PI;
+
+    var gLat = gmd(lat2d,true);
+    var gLon = gmd(lon2d,false);
+
+    document.getElementById('out_lat').textContent=gLat;
+    document.getElementById('out_lon').textContent=gLon;
+    document.getElementById('out_full').textContent=gLat+'   '+gLon;
+  }
+
+  window.copiar=function(){
+    var txt=document.getElementById('out_full').textContent;
+    if(!txt||txt==='\u2014') return;
+    var btn=document.getElementById('btn_copy');
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){fb(btn);});
+    } else {
+      var el=document.createElement('textarea');
+      el.value=txt; el.style.position='fixed'; el.style.opacity='0';
+      document.body.appendChild(el); el.focus(); el.select();
+      try{document.execCommand('copy');}catch(e){}
+      document.body.removeChild(el); fb(btn);
+    }
+  };
+
+  function fb(btn){
+    btn.textContent='\u2713  Copiado'; btn.classList.add('ok');
+    setTimeout(function(){btn.innerHTML='\u2398 &nbsp;Copiar Coordenada';btn.classList.remove('ok');},2000);
+  }
+
+  ['lat_g','lat_m','lat_s','lat_h','lon_g','lon_m','lon_s','lon_h','radial','dist','decl_val','decl_dir'].forEach(function(id){
+    var el=document.getElementById(id);
+    if(el){el.addEventListener('input',calc);el.addEventListener('change',calc);}
+  });
+
+  window.addEventListener('load', calc);
+})();
+</script>
+</body>
+</html>
